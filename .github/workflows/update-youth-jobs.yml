@@ -1,0 +1,31 @@
+name: 청년 고용 자료 갱신
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 3 8-20 * *" # 매달 8~20일 12:23(한국시간). 새 자료가 있을 때만 저장
+  push:
+    branches: [main]
+    paths: [scripts/update_youth_jobs.py]
+permissions:
+  contents: write
+concurrency:
+  group: update-youth-jobs
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: KOSIS 자료 받기
+        run: python3 scripts/update_youth_jobs.py
+        env:
+          KOSIS_KEY: ${{ secrets.KOSIS_KEY }}
+      - name: 바뀐 자료만 저장
+        run: |
+          git add youth-jobs/data.json
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "청년 고용 자료 갱신"
+          git pull --rebase origin main
+          git push origin HEAD:main
