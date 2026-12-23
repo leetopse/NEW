@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>블록 쌓기</title>
+<meta name="description" content="떨어지는 블록을 맞춰 줄을 지우는 게임">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#20252b;color:#f3efe6;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.app{height:100vh;height:100dvh;max-width:480px;margin:auto;display:flex;flex-direction:column;gap:10px;padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:20px;margin:0}
+button{font:inherit;color:inherit;background:#38414b;border:0;border-radius:10px;min-height:44px;cursor:pointer;touch-action:none}
+button:active{background:#536070}
+button:focus-visible{outline:3px solid #f2b84b;outline-offset:2px}
+#pause{padding:0 16px;font-size:15px}
+.play{flex:1;min-height:0;display:flex;justify-content:center;gap:12px}
+.well{position:relative;height:100%;min-width:0;display:flex;align-items:flex-start}
+#board{display:block;background:#14181c;border-radius:4px}
+.info{width:84px;flex:none;font-size:13px;color:#b9c0c7}
+.info b{display:block;font-size:19px;color:#f3efe6;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.info canvas{display:block;width:76px;height:60px;margin:2px 0 8px}
+#over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(20,24,28,.86);text-align:center;padding:12px}
+#over[hidden]{display:none}
+#msg{font-size:22px;font-weight:700;white-space:pre-line}
+#start{background:#f2b84b;color:#20252b;font-weight:700;padding:0 24px;font-size:17px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pad button{min-height:54px;font-size:16px;font-weight:600}
+.keys{display:none;margin:0;font-size:13px;color:#b9c0c7;text-align:center}
+@media(hover:hover) and (pointer:fine){.keys{display:block}}
+@media(max-height:560px){.pad button{min-height:44px}.info b{font-size:16px;margin-bottom:2px}.info canvas{height:44px;margin-bottom:2px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>블록 쌓기</h1><button id="pause" type="button">일시정지</button></header>
+<div class="play">
+<div class="well" id="well"><canvas id="board"></canvas>
+<div id="over"><div id="msg" role="status">블록 쌓기</div><button id="start" type="button">시작</button></div></div>
+<div class="info">
+다음<canvas id="next" width="152" height="120"></canvas>
+보관<canvas id="hold" width="152" height="120"></canvas>
+점수<b id="score">0</b>최고<b id="best">0</b>줄<b id="lines">0</b>레벨<b id="level">1</b>
+</div>
+</div>
+<div class="pad">
+<button type="button" data-a="hold">보관</button><button type="button" data-a="rotate">회전</button><button type="button" data-a="drop">바로 놓기</button>
+<button type="button" data-a="left" aria-label="왼쪽">◀</button><button type="button" data-a="down" aria-label="아래로">▼</button><button type="button" data-a="right" aria-label="오른쪽">▶</button>
+</div>
+<p class="keys">←→ 이동 · ↑ 회전 · ↓ 내리기 · Space 바로 놓기 · C 보관 · P 일시정지</p>
+</div>
+<script>
+const COLS=10,ROWS=20,$=id=>document.getElementById(id);
+const SHAPES=[
+ [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
+ [[1,1],[1,1]],
+ [[0,1,0],[1,1,1],[0,0,0]],
+ [[0,1,1],[1,1,0],[0,0,0]],
+ [[1,1,0],[0,1,1],[0,0,0]],
+ [[1,0,0],[1,1,1],[0,0,0]],
+ [[0,0,1],[1,1,1],[0,0,0]]];
+const COLORS=["#e8836b","#8fb8a0","#f2b84b","#7fa6d6","#c58fc0","#d9d2c0","#5fb3b3"];
+const board=$("board"),ctx=board.getContext("2d");
+let grid,cur,next,held,canHold,bag=[],score,lines,level,state="ready",acc=0,last=0,cell=20,best=0;
+try{best=+localStorage.getItem("blocks-best")||0;}catch(e){}
+const empty=()=>Array.from({length:ROWS},()=>Array(COLS).fill(-1));
+function draw7(){
+ if(!bag.length){bag=[0,1,2,3,4,5,6];for(let i=6;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]];}}
+ return bag.pop();
+}
+const make=t=>({t,m:SHAPES[t].map(r=>r.slice()),x:(COLS-SHAPES[t].length)/2|0,y:t===0?-1:0});
+function hit(m,x,y){
+ return m.some((r,j)=>r.some((v,i)=>v&&(x+i<0||x+i>=COLS||y+j>=ROWS||(y+j>=0&&grid[y+j][x+i]>=0))));
+}
+function spawn(t){cur=make(t);acc=0;if(hit(cur.m,cur.x,cur.y))end();}
+function reset(){grid=empty();bag=[];held=-1;canHold=true;score=lines=0;level=1;next=draw7();state="play";advance();show();}
+function advance(){const t=next;next=draw7();spawn(t);}
+function end(){
+ state="over";
+ if(score>best){best=score;try{localStorage.setItem("blocks-best",best);}catch(e){}}
+ show();
+}
+function lock(){
+ let out=false;
+ cur.m.forEach((r,j)=>r.forEach((v,i)=>{if(v){if(cur.y+j<0)out=true;else grid[cur.y+j][cur.x+i]=cur.t;}}));
+ if(out)return end();
+ const keep=grid.filter(r=>r.some(c=>c<0)),n=ROWS-keep.length;
+ if(n){grid=[...empty().slice(0,n),...keep];score+=[0,100,300,500,800][n]*level;lines+=n;level=1+(lines/10|0);}
+ canHold=true;advance();
+}
+function step(soft){
+ if(!hit(cur.m,cur.x,cur.y+1)){cur.y++;if(soft)score++;}else lock();
+ acc=0;
+}
+const ACT={
+ left(){if(!hit(cur.m,cur.x-1,cur.y))cur.x--;},
+ right(){if(!hit(cur.m,cur.x+1,cur.y))cur.x++;},
+ down(){step(true);},
+ rotate(){
+  const m=cur.m[0].map((_,i)=>cur.m.map(r=>r[i]).reverse());
+  for(const [dx,dy] of [[0,0],[-1,0],[1,0],[0,-1],[-2,0],[2,0],[-1,-1],[1,-1]])
+   if(!hit(m,cur.x+dx,cur.y+dy)){cur.m=m;cur.x+=dx;cur.y+=dy;return;}
+ },
+ drop(){while(!hit(cur.m,cur.x,cur.y+1)){cur.y++;score+=2;}lock();},
+ hold(){if(!canHold)return;const t=cur.t,h=held;held=t;if(h<0)advance();else spawn(h);canHold=false;}
+};
+function act(a){if(state==="play"){ACT[a]();render();}}
+function togglePause(){if(state==="play")state="pause";else if(state==="pause")state="play";else return;show();}
+function show(){
+ $("over").hidden=state==="play";
+ $("msg").textContent=state==="over"?"게임 끝\n"+score.toLocaleString()+"점":state==="pause"?"일시정지":"블록 쌓기";
+ $("start").textContent=state==="over"?"다시 하기":state==="pause"?"계속하기":"시작";
+ $("pause").textContent=state==="pause"?"계속하기":"일시정지";
+ render();
+}
+function block(c,x,y,s,color){
+ c.fillStyle=color;c.fillRect(x+1,y+1,s-2,s-2);
+ c.fillStyle="rgba(0,0,0,.18)";c.fillRect(x+1,y+s-1-s*.16,s-2,s*.16);
+}
+function mini(id,t){
+ const c=$(id).getContext("2d");c.clearRect(0,0,152,120);if(t<0||t===undefined)return;
+ const rows=SHAPES[t].filter(r=>r.some(Boolean)),w=rows[0].length,s=34;
+ rows.forEach((r,j)=>r.forEach((v,i)=>v&&block(c,(152-w*s)/2+i*s,(120-rows.length*s)/2+j*s,s,COLORS[t])));
+}
+function render(){
+ ctx.clearRect(0,0,board.width,board.height);
+ ctx.fillStyle="#1e242a";
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)ctx.fillRect(x*cell+1,y*cell+1,cell-2,cell-2);
+ if(grid)grid.forEach((r,y)=>r.forEach((v,x)=>v>=0&&block(ctx,x*cell,y*cell,cell,COLORS[v])));
+ if(cur&&state!=="over"){
+  let gy=cur.y;while(!hit(cur.m,cur.x,gy+1))gy++;
+  ctx.strokeStyle=COLORS[cur.t];ctx.lineWidth=Math.max(1,cell/14);
+  const each=f=>cur.m.forEach((r,j)=>r.forEach((v,i)=>v&&f(cur.x+i,j)));
+  each((x,j)=>gy+j>=0&&ctx.strokeRect(x*cell+3,(gy+j)*cell+3,cell-6,cell-6));
+  each((x,j)=>cur.y+j>=0&&block(ctx,x*cell,(cur.y+j)*cell,cell,COLORS[cur.t]));
+ }
+ mini("next",next);mini("hold",held);
+ $("score").textContent=(score||0).toLocaleString();$("best").textContent=Math.max(best,score||0).toLocaleString();
+ $("lines").textContent=lines||0;$("level").textContent=level||1;
+}
+function fit(){
+ const p=document.querySelector(".play"),d=window.devicePixelRatio||1;
+ const css=Math.max(8,Math.floor(Math.min(p.clientHeight/ROWS,(p.clientWidth-96)/COLS)));
+ cell=Math.round(css*d);board.width=cell*COLS;board.height=cell*ROWS;
+ board.style.width=css*COLS+"px";board.style.height=css*ROWS+"px";$("well").style.height=css*ROWS+"px";
+ render();
+}
+function loop(t){
+ const dt=Math.min(100,t-last);last=t;
+ if(state==="play"){acc+=dt;if(acc>=Math.max(70,800*Math.pow(.83,level-1))){step(false);render();}}
+ requestAnimationFrame(loop);
+}
+$("start").onclick=()=>{if(state==="pause")togglePause();else reset();$("start").blur();};
+$("pause").onclick=()=>{togglePause();$("pause").blur();};
+document.querySelectorAll("[data-a]").forEach(b=>{
+ const a=b.dataset.a;let timer;
+ const stop=()=>{clearTimeout(timer);};
+ b.addEventListener("pointerdown",e=>{
+  e.preventDefault();stop();act(a);
+  if(a==="left"||a==="right"||a==="down"){const piece=cur;const again=()=>{if(a==="down"&&cur!==piece)return;act(a);timer=setTimeout(again,50);};timer=setTimeout(again,190);}
+ });
+ ["pointerup","pointercancel","pointerleave"].forEach(n=>b.addEventListener(n,stop));
+ b.addEventListener("click",e=>{if(e.detail===0)act(a);});
+ b.addEventListener("contextmenu",e=>e.preventDefault());
+});
+const KEYS={ArrowLeft:"left",ArrowRight:"right",ArrowDown:"down",ArrowUp:"rotate",Space:"drop",KeyC:"hold"};
+addEventListener("keydown",e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.code==="KeyP"||e.code==="Escape"){if(!e.repeat)togglePause();return;}
+ const a=KEYS[e.code];if(!a||state!=="play")return;
+ e.preventDefault();
+ if(e.repeat&&(a==="rotate"||a==="drop"||a==="hold"))return;
+ act(a);
+});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="play")togglePause();});
+addEventListener("resize",fit);
+fit();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
