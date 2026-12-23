@@ -66,6 +66,7 @@ def main():
         print("RESULT: 변경 없음", months[-1])
         return
     today = datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%d")
+    OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({"updated": today, "table": "DT_1DA7002S", "months": months, "data": data},
                               ensure_ascii=False, separators=(",", ":")) + "\n", "utf-8")
     print("RESULT: 갱신", months[0], "~", months[-1])
