@@ -3,102 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>세종 맛집 지도</title>
-<meta name="description" content="세종시 맛집과 카페 12곳을 모은 지도">
-<meta property="og:title" content="세종 맛집 지도">
-<meta property="og:description" content="세종시 맛집과 카페 12곳을 모은 지도">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<title>NEW</title>
+<meta name="description" content="직접 만든 페이지 모음">
+<meta property="og:title" content="NEW">
+<meta property="og:description" content="직접 만든 페이지 모음">
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:#1d2b26;background:#f5f7f5;line-height:1.5;word-break:keep-all}
-.app{display:grid;grid-template-columns:380px 1fr;height:100vh;height:100dvh}
-.side{overflow-y:auto;padding:20px 16px;order:0}
-#map{order:1;background:#dfe7e2;z-index:0}
-h1{font-size:24px;margin:0 0 4px}
-.sub{margin:0 0 14px;color:#52645c;font-size:14px}
-.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.filters button{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border:1px solid #b9c7c0;border-radius:22px;background:#fff;color:inherit;cursor:pointer}
-.filters button[aria-pressed=true]{background:#17543f;border-color:#17543f;color:#fff}
-ul{list-style:none;margin:0;padding:0}
-li{background:#fff;border:1px solid #d9e2dd;border-radius:10px;margin-bottom:10px;padding:12px 14px}
-li.on{border-color:#17543f;box-shadow:0 0 0 1px #17543f}
-.pick{font:inherit;font-weight:700;font-size:16px;text-align:left;background:none;border:0;padding:4px 0;color:inherit;cursor:pointer;width:100%}
-.meta{font-size:13px;color:#52645c}
-.note{margin:4px 0 6px;font-size:14px}
-a{color:#0f6248}
-li a{font-size:14px;display:inline-block;padding:6px 0}
-button:focus-visible,a:focus-visible{outline:3px solid #e08a1e;outline-offset:2px}
-footer{font-size:12px;color:#52645c;padding:6px 0 12px}
-@media(max-width:760px){
-.app{display:block;height:auto}
-#map{height:46vh;position:sticky;top:0}
-.side{overflow:visible}
-}
+:root{color-scheme:light dark;--page:#f3f5f9;--ink:#0f1b33;--link:#1146a6}
+@media(prefers-color-scheme:dark){:root{--page:#101722;--ink:#e9eef8;--link:#9dbdfb}}
+body{max-width:640px;margin:0 auto;padding:40px 20px;background:var(--page);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:17px;line-height:1.65;word-break:keep-all;overflow-wrap:break-word}
+h1{font-size:34px;line-height:1.2;margin:0 0 12px}
+p{margin:0 0 20px}
+ul{margin:0;padding-left:22px}
+li{margin-bottom:12px}
+a{color:var(--link);font-weight:600;text-underline-offset:.2em}
+a:focus-visible{outline:3px solid #d9480f;outline-offset:3px}
 </style>
 </head>
 <body>
-<div class="app">
-<div id="map" role="region" aria-label="세종 맛집 지도"></div>
-<main class="side">
-<h1>세종 맛집 지도</h1>
-<p class="sub">가게 이름을 누르면 지도에서 위치를 보여줍니다.</p>
-<div class="filters" id="filters"></div>
-<ul id="list"></ul>
-<footer>장소 정보 출처: Google 지도 (2026년 12월). 영업시간은 방문 전에 확인하세요.</footer>
+<main>
+<h1>NEW</h1>
+<p>직접 만든 페이지 모음</p>
+<!-- 새 페이지를 추가하려면 아래 <li> 한 줄을 복사해 고치세요. -->
+<ul>
+<li><a href="youth-jobs/">청년 고용 현황</a> · 고용률, 실업률, 취업자를 나이대별로 비교(매달 자동 갱신)</li>
+<li><a href="youth-transition/">청년 노동시장 이행 분석</a> · 같은 청년을 8년간 추적한 통계 심층 분석</li>
+<li><a href="sejong-food/">세종 맛집 지도</a> · 세종시 맛집과 카페 12곳을 종류별로 찾기</li>
+<li><a href="blocks/">블록 쌓기</a> · 떨어지는 블록으로 줄을 지우는 게임(휴대폰, 컴퓨터)</li>
+</ul>
 </main>
-</div>
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>
-// 가게를 추가하거나 고치려면 이 목록만 수정하세요.
-const PLACES = [
- {name:"밥꽃한상",kind:"한식",area:"도움8로",lat:36.504197,lng:127.2716315,id:"ChIJWUknSgDLejURNL44aXXsTpo",note:"1인 반상으로 나오는 한식"},
- {name:"밥상차려주는집",kind:"한식",area:"가름로",lat:36.4955734,lng:127.2647469,id:"ChIJp4eu-WjLejUR28HIxLmkfCM",note:"상째 밀어 넣어 주는 한상차림. 가족 모임용"},
- {name:"청미관",alt:"Cheongmigwan",kind:"고기·술",area:"나성동",lat:36.4915536,lng:127.2586397,id:"ChIJ18jxLQDLejURzqrpigJ65Fw",note:"족발. 포장 가능"},
- {name:"소담촌 세종점",kind:"한식",area:"나성북로",lat:36.4897308,lng:127.2584009,id:"ChIJmebgQJXLejUR9BC5hqqsuRs",note:"월남쌈과 샤브샤브. 놀이방 있음"},
- {name:"파스타코타",alt:"Pasta Cotta",kind:"양식·일식",area:"나성동",lat:36.482662,lng:127.2614558,id:"ChIJt4w9XgjLejURPRUpV9j2Cwg",note:"직접 만든 파스타와 뇨키"},
- {name:"충실옥 뼈해장국",kind:"한식",area:"한누리대로",lat:36.4831754,lng:127.2598272,id:"ChIJCdu0yGDLejURj5AcHYTj9q8",note:"뼈해장국과 감자탕. 혼밥하기 무난"},
- {name:"광화문미진 세종점",kind:"양식·일식",area:"한누리대로",lat:36.4824605,lng:127.2612182,id:"ChIJ7eVgKiTLejUR91AypYm6hHI",note:"메밀국수, 돈가스, 낙지볶음"},
- {name:"윤복희 한식주점",kind:"고기·술",area:"호려울로",lat:36.4773445,lng:127.2887088,id:"ChIJdyfCZqPLejURV0MGtdYObpI",note:"육회와 전통주. 저녁은 예약 추천"},
- {name:"먹거리식당",kind:"한식",area:"조치원",lat:36.6056595,lng:127.2970401,id:"ChIJAcjrHQDTejURqiEg4psO1tw",note:"김치찌개와 청국장 백반. 2인 이상 추천"},
- {name:"작은한우마을",alt:"Small Hanu Village",kind:"고기·술",area:"조치원",lat:36.6028905,lng:127.2889022,id:"ChIJM7KBApHTejURuLZl0Ubo0vI",note:"한우구이. 그날의 추천 부위를 물어보세요"},
- {name:"만나밀",alt:"Mannamil",kind:"카페",area:"고운동",lat:36.5091026,lng:127.2383261,id:"ChIJj40hssXLejUR2EA6mRNCgnc",note:"한옥 베이커리 카페"},
- {name:"플레저",alt:"Pleasure",kind:"카페",area:"중앙공원서로",lat:36.4887801,lng:127.2670141,id:"ChIJRXTttXbLejURxsLv4jeJu-s",note:"49층 전망 카페. 해 질 무렵 추천"}
-];
-const COLORS={"한식":"#17543f","고기·술":"#b3372b","양식·일식":"#8a5a00","카페":"#5a3d8a"};
-const link=p=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent((p.alt||p.name)+" 세종")+"&query_place_id="+p.id;
-const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
-const mapLink=p=>{const a=el("a","","Google 지도에서 보기");a.href=link(p);a.target="_blank";a.rel="noopener";return a;};
-const listEl=document.getElementById("list"),filterEl=document.getElementById("filters");
-let map=null,layer=null,current="전체";
-if(window.L){
- map=L.map("map");
- L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
- layer=L.featureGroup().addTo(map);
-}else document.getElementById("map").textContent="지도를 불러오지 못했습니다. 목록의 링크를 이용하세요.";
-function highlight(p){PLACES.forEach(q=>q.li&&q.li.classList.toggle("on",q===p));}
-function render(){
- listEl.replaceChildren();if(layer)layer.clearLayers();
- PLACES.forEach(p=>{p.li=null;});
- PLACES.filter(p=>current==="전체"||p.kind===current).forEach(p=>{
-  const li=el("li"),b=el("button","pick",p.name+(p.alt?" ("+p.alt+")":""));
-  p.li=li;b.type="button";
-  li.append(b,el("div","meta",p.kind+" · "+p.area),el("p","note",p.note),mapLink(p));
-  listEl.append(li);
-  if(map){
-   const pop=el("div");pop.append(el("strong","",p.name),el("div","",p.note),mapLink(p));
-   const m=L.circleMarker([p.lat,p.lng],{radius:11,color:"#fff",weight:2,fillColor:COLORS[p.kind],fillOpacity:1}).bindPopup(pop).addTo(layer);
-   m.on("click",()=>highlight(p));
-   b.onclick=()=>{highlight(p);map.setView([p.lat,p.lng],16);m.openPopup();};
-  }else b.onclick=()=>highlight(p);
- });
- if(map)map.fitBounds(layer.getBounds(),{padding:[30,30],maxZoom:15});
-}
-["전체",...Object.keys(COLORS)].forEach(k=>{
- const b=el("button","",k);b.type="button";b.setAttribute("aria-pressed",k===current);
- b.onclick=()=>{current=k;[...filterEl.children].forEach(c=>c.setAttribute("aria-pressed",c===b));render();};
- filterEl.append(b);
-});
-render();
-</script>
 </body>
 </html>
