@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101722" media="(prefers-color-scheme: dark)">
+<title>청년 고용 현황</title>
+<meta name="description" content="KOSIS 경제활동인구조사로 매달 자동 갱신되는 청년 고용률, 실업률, 취업자 현황">
+<meta property="og:title" content="청년 고용 현황">
+<meta property="og:description" content="매달 자동 갱신되는 청년 고용률, 실업률, 취업자 현황">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--page:#fff;--ink:#0f1b33;--ink2:#51607c;--grid:#e3e8f1;--axis:#a9b5ca;--link:#1146a6;--s1:#1557c7;--s2:#d9480f;--s3:#0b8a72;--n:#e6eaf1;--d1:#fbd9c8;--d2:#f0976a;--d3:#c93f09;--u1:#cfdffa;--u2:#7fa8ee;--u3:#1557c7;--on3:#fff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#101722;--ink:#e9eef8;--ink2:#a3b0c8;--grid:#263145;--axis:#4a5a78;--link:#9dbdfb;--s1:#5b93f5;--s2:#ee7440;--s3:#1fa88c;--n:#2a3548;--d1:#57301f;--d2:#a34a22;--d3:#f59467;--u1:#1f3763;--u2:#2f62b5;--u3:#8db4fa;--on3:#101722}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--page);color:var(--ink);font-family:"IBM Plex Sans KR",-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:17px;line-height:1.8;word-break:keep-all;overflow-wrap:break-word}
+main{max-width:980px;margin:auto;padding:max(40px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 64px max(20px,env(safe-area-inset-left))}
+h1{font-size:clamp(33px,6vw,60px);line-height:1.18;letter-spacing:-.035em;margin:0 0 16px;text-wrap:balance;max-width:14em}
+h2{font-size:clamp(25px,4vw,34px);line-height:1.32;letter-spacing:-.025em;margin:80px 0 12px;text-wrap:balance}
+p{margin:0 0 18px;max-width:700px;text-wrap:pretty}
+.lead{font-size:20px;line-height:1.65}
+.src,.sub{color:var(--ink2);font-size:14px;line-height:1.65}
+a{color:var(--link);text-underline-offset:.2em}
+button,select,summary,a{touch-action:manipulation}
+:focus-visible{outline:3px solid var(--s2);outline-offset:3px}
+.seg{display:flex;width:max-content;max-width:100%;border:1px solid var(--s1);border-radius:6px;overflow:hidden;color:var(--s1);margin:0 0 16px}
+.seg button{font:inherit;font-size:15px;font-weight:500;line-height:1.2;min-height:44px;padding:0 16px;background:none;border:0;color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none}
+.seg button+button{border-left:1px solid var(--s1)}
+.seg button[aria-pressed=true]{background:var(--s1);color:var(--page)}
+.seg button:active{opacity:.7}.seg button:focus-visible{outline-offset:-4px}
+.cal{display:grid;grid-template-columns:44px repeat(12,minmax(0,1fr));gap:3px;font-variant-numeric:tabular-nums;cursor:default}
+.cal span{font-size:13px;color:var(--ink2);line-height:1.2;display:flex;align-items:center}
+.cal .m{justify-content:center;padding-bottom:4px}
+.cal i{font-style:normal;font-size:14px;font-weight:500;height:36px;border-radius:2px;display:flex;align-items:center;justify-content:center;background:var(--n)}
+.cal i.e{background:none}
+.cal .d1{background:var(--d1)}.cal .d2{background:var(--d2)}.cal .d3{background:var(--d3);color:var(--on3)}
+.cal .u1{background:var(--u1)}.cal .u2{background:var(--u2)}.cal .u3{background:var(--u3);color:var(--on3)}
+.cal i.sel{outline:2.5px solid var(--ink);outline-offset:1px}
+.read{font-size:17px;font-weight:500;margin:14px 0 10px;min-height:1.8em}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--ink2);line-height:1.4}
+.key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:2px;background:var(--c);margin-right:6px;vertical-align:-2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:16px;line-height:1.4}
+th,td{padding:12px 8px;border-bottom:1px solid var(--grid);text-align:right;font-weight:400;white-space:nowrap}
+th:first-child{text-align:left;font-weight:500;padding-left:0}thead th{font-size:14px;color:var(--ink2)}
+td b{font-weight:700;font-size:18px}td small{display:block;font-size:14px;color:var(--ink2)}
+tr.on th{font-weight:700}
+.plot{position:relative}.plot svg{display:block;width:100%;overflow:visible}
+.plot text{fill:var(--ink2);font-size:13px;font-variant-numeric:tabular-nums}.plot .val{fill:var(--ink);font-weight:700;font-size:14px}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--page);font-size:13px;line-height:1.55;padding:8px 12px;border-radius:4px;white-space:nowrap}
+.dec{max-width:700px;margin:24px 0}
+.dec div{display:grid;grid-template-columns:130px minmax(0,1fr) 92px;gap:12px;align-items:center;min-height:44px;font-size:15px;line-height:1.35}
+.dec s{position:relative;height:24px;text-decoration:none}
+.dec s::before{content:"";position:absolute;left:var(--z);top:-10px;bottom:-10px;width:1px;background:var(--axis)}
+.dec s i{position:absolute;top:0;height:24px;left:var(--l);width:var(--w);background:var(--c)}
+.dec b{font-variant-numeric:tabular-nums;text-align:right}
+details summary{cursor:pointer;color:var(--link);font-size:15px;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:.2em}
+details table{font-size:14px}details th,details td{padding:7px 6px}
+.warn{border:1.5px solid var(--s2);border-radius:6px;padding:12px 16px;font-size:15px}
+li{margin-bottom:10px;max-width:700px}ul{padding-left:1.2em}
+footer{margin-top:80px;border-top:1px solid var(--axis);padding-top:22px}
+[hidden]{display:none!important}
+@media(max-width:620px){.cal{grid-template-columns:32px repeat(12,minmax(0,1fr));gap:2px}.cal i{font-size:0;height:30px}.cal span{font-size:12px}.seg.w{width:100%}.seg.w button{flex:1;padding:0 4px}h2{margin-top:64px}.dec div{grid-template-columns:92px minmax(0,1fr) 82px;font-size:14px;gap:8px}th,td{padding:11px 4px}td b{font-size:17px}td small{font-size:13px}}
+@media print{.seg,details{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1 id="h">청년 고용 현황</h1>
+<p class="lead" id="lead">자료를 불러오는 중입니다…</p>
+<noscript><p>이 페이지는 자바스크립트를 켜야 볼 수 있습니다.</p></noscript>
+<div id="app" hidden>
+<p class="src" id="asof"></p>
+<p class="warn" id="stale" hidden>새 통계가 한동안 들어오지 않았습니다. 최신 수치는 KOSIS에서 확인하세요.</p>
+
+<section aria-label="고용률의 전년 대비 변화">
+<div class="seg w" id="aB" role="group" aria-label="나이"></div>
+<div class="cal" id="cal" role="img"></div>
+<p class="read" id="read" aria-live="polite"></p>
+<div class="key"><span style="--c:var(--d3)">2%p 넘게 하락</span><span style="--c:var(--d2)">1~2%p 하락</span><span style="--c:var(--d1)">1%p 미만 하락</span><span style="--c:var(--n)">같음</span><span style="--c:var(--u1)">1%p 미만 상승</span><span style="--c:var(--u2)">1~2%p 상승</span><span style="--c:var(--u3)">2%p 넘게 상승</span></div>
+<p class="src" style="margin-top:12px">한 칸은 한 달이고, 고용률을 1년 전 같은 달과 비교했습니다. 칸을 누르면 값이 나옵니다.</p>
+</section>
+
+<section>
+<h2 id="h2a">나이대별 현재 상황</h2>
+<p id="t1"></p>
+<div class="scroll"><table><thead><tr><th scope="col">나이</th><th scope="col">고용률</th><th scope="col">실업률</th><th scope="col">취업자</th></tr></thead><tbody id="now"></tbody></table></div>
+<p class="src" style="margin-top:10px">아래 작은 숫자는 1년 전 같은 달과의 차이입니다.</p>
+</section>
+
+<section>
+<h2>10년의 흐름</h2>
+<p>달마다 오르내리는 계절 요인을 줄이려고 최근 12개월 평균으로 그렸습니다.</p>
+<div class="seg" id="mB" role="group" aria-label="지표"></div>
+<div id="line"></div>
+<details><summary>최근 13개월 표로 보기</summary><div class="scroll"><table id="tb"></table></div></details>
+</section>
+
+<section>
+<h2>취업자가 달라진 이유</h2>
+<p id="t2"></p>
+<div class="dec" id="dec"></div>
+<p class="src">계산: 인구 효과 = 인구 변화 × 1년 전 고용률. 고용률 효과 = 나머지. 원문에 없는 직접 계산이며, 나이 구성의 변화는 고용률 효과에 섞여 있습니다. 반올림 때문에 합계가 0.1만 명 다를 수 있습니다.</p>
+</section>
+
+<section>
+<h2>읽을 때 주의할 점</h2>
+<ul>
+<li>계절 조정을 하지 않은 수치입니다. 졸업, 방학, 채용 시기의 영향이 크므로 전월이 아닌 전년 같은 달과 비교하세요.</li>
+<li>표본조사 결과라 작은 변화는 오차 범위일 수 있습니다. 한 달의 변화보다 여러 달의 방향을 보세요.</li>
+<li>이 조사의 청년층은 15~29세입니다. 정책에 따라 34세나 39세까지 포함하므로 30~34세를 함께 실었습니다.</li>
+<li>실업률이 낮아져도 구직을 멈춘 사람이 늘어난 결과일 수 있습니다. 고용률과 함께 보세요.</li>
+</ul>
+<p>한 사람의 이동을 8년간 따라간 결과는 <a href="../youth-transition/">청년 노동시장 이행 분석</a>에서 볼 수 있습니다.</p>
+</section>
+</div>
+<footer class="src">
+<p>출처: 국가데이터처, 「경제활동인구조사」 연령별 경제활동인구 총괄, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&amp;tblId=DT_1DA7002S">KOSIS</a>. 매달 새 통계가 나오면 자동으로 갱신됩니다. 공식 자료가 아닌 개인 페이지이며, 문장은 자료에 맞춰 자동으로 만들어집니다. 인용 전에 KOSIS 원자료를 확인하세요.</p>
+</footer>
+</main>
+<script>
+const $=i=>document.getElementById(i),q=s=>[...document.querySelectorAll(s)];
+const AG={"15-29":"15~29세","20-24":"20~24세","25-29":"25~29세","30-34":"30~34세"},ALL={...AG,all:"15세 이상 전체"};
+const f1=v=>v.toFixed(1),r1=v=>Math.round(v*10)/10,sg=(v,u)=>v===0?"변화 없음":(v>0?"+":"−")+Math.abs(v).toFixed(1)+u;
+const ym=m=>m.slice(0,4)+"년 "+(+m.slice(4))+"월",man=v=>{const n=Math.round(Math.abs(v)*10);return (n/100).toFixed(1)+"만 명";};
+const move=(v,up,dn)=>v>0?up:dn;
+const wrap=e=>{e.innerHTML=e.textContent.replace(/[−+]?\d[\d.~]*(%p?|만 명)?[가-힣,.]*/g,'<span style="white-space:nowrap">$&</span>');};
+let D,Mn,age="15-29",met="er";
+const yoy=(a,i,k)=>k<12||D[a][i][k]==null||D[a][i][k-12]==null?null:r1(D[a][i][k]-D[a][i][k-12]);
+function streak(a){let n=0,s=0;for(let k=Mn.length-1;k>=12;k--){const d=yoy(a,"er",k);if(!d)break;if(!s)s=Math.sign(d);if(Math.sign(d)!==s)break;n++;}return [n,s];}
+function cal(sel){
+ const L=Mn.length-1;if(sel==null)sel=L;
+ let h="<span></span>"+Array.from({length:12},(_,i)=>`<span class="m">${i+1}</span>`).join("");
+ const ys=[...new Set(Mn.slice(12).map(m=>m.slice(0,4)))].reverse();
+ for(const y of ys){h+=`<span>${innerWidth<=620?"’"+y.slice(2):y}</span>`;for(let m=1;m<=12;m++){const k=Mn.indexOf(y+String(m).padStart(2,"0")),d=k<0?null:yoy(age,"er",k);
+  if(d==null){h+='<i class="e"></i>';continue;}const b=Math.abs(d),c=d===0?"":(d<0?"d":"u")+(b>2?3:b>=1?2:1);h+=`<i data-k="${k}" class="${c}${k===sel?" sel":""}">${d===0?"0":(d>0?"+":"−")+b.toFixed(1)}</i>`;}}
+ $("cal").innerHTML=h;
+ const [n,s]=streak(age);
+ $("cal").setAttribute("aria-label",`${AG[age]} 고용률의 전년 같은 달 대비 변화. ${n?`${ym(Mn[L])}까지 ${n}개월 연속 ${s<0?"하락":"상승"}`:"최근 달은 변화 없음"}. 최근 값은 아래 표에 있습니다.`);
+ const d=yoy(age,"er",sel);
+ $("read").textContent=`${ym(Mn[sel])} ${AG[age]} 고용률 ${f1(D[age].er[sel])}%, 1년 전 ${f1(D[age].er[sel-12])}%보다 ${d===0?"변화 없음":Math.abs(d).toFixed(1)+"%p "+(d<0?"낮음":"높음")}`;
+ q("#aB button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.a===age));
+}
+function text(){
+ const L=Mn.length-1,[n,s]=streak("15-29"),d=yoy("15-29","er",L),er=D["15-29"].er[L];
+ $("h").textContent=n>=3?`청년 고용률, ${n}개월째 전년보다 ${s<0?"낮다":"높다"}`:d?`청년 고용률 ${f1(er)}%, 1년 전보다 ${d<0?"하락":"상승"}`:`청년 고용률 ${f1(er)}%, 1년 전과 같다`;
+ const sub=["20-24","25-29","30-34"].map(a=>[a,yoy(a,"er",L)]),dn=sub.filter(x=>x[1]<0),up=sub.filter(x=>x[1]>0);
+ $("lead").textContent=`${ym(Mn[L])} 15~29세 고용률은 ${f1(er)}%로 1년 전과 비교해 ${d?Math.abs(d).toFixed(1)+"%p "+(d<0?"낮습니다":"높습니다"):"변화가 없습니다"}. 나이를 나눠 보면 ${sub.map(x=>`${AG[x[0]]} ${sg(x[1],"%p")}`).join(", ")}입니다.`;
+ wrap($("lead"));
+ $("asof").textContent=`기준: ${ym(Mn[L])}. 마지막 갱신: ${UPD.replace(/-/g,". ")}.`;
+ const age0=(new Date().getFullYear()*12+new Date().getMonth())-(+Mn[L].slice(0,4)*12+ +Mn[L].slice(4)-1);
+ $("stale").hidden=age0<=2;
+ $("h2a").textContent=dn.length&&up.length?"나이대마다 방향이 엇갈린다":dn.length===3?"모든 나이대에서 고용률이 내렸다":up.length===3?"모든 나이대에서 고용률이 올랐다":"나이대별 현재 상황";
+ const lo=sub.reduce((a,b)=>b[1]<a[1]?b:a),hi=sub.reduce((a,b)=>b[1]>a[1]?b:a),mx=Math.max(...D[hi[0]].er.filter(v=>v!=null)),mn=Math.min(...D[lo[0]].er.filter(v=>v!=null));
+ let t="";
+ if(lo[1]<0)t+=`고용률이 가장 많이 내린 나이는 ${AG[lo[0]]}로, ${f1(D[lo[0]].er[L-12])}%에서 ${f1(D[lo[0]].er[L])}%가 됐습니다. `;
+ if(hi[1]>0)t+=`가장 많이 오른 나이는 ${AG[hi[0]]}로, ${f1(D[hi[0]].er[L-12])}%에서 ${f1(D[hi[0]].er[L])}%가 됐습니다.${D[hi[0]].er[L]===mx?` 자료가 있는 ${ym(Mn[0])} 이후 가장 높은 수준입니다.`:""}`;
+ $("t1").textContent=t;wrap($("t1"));
+ $("now").innerHTML=Object.keys(ALL).map(a=>{const c=D[a],e=c.emp[L]-c.emp[L-12];return `<tr class="${a==="15-29"?"on":""}"><th scope="row">${ALL[a]}</th>${["er","ur"].map(i=>`<td><b>${f1(c[i][L])}%</b><small>${sg(yoy(a,i,L),"%p")}</small></td>`).join("")}<td><b>${man(c.emp[L])}</b><small>${e>=0?"+":"−"}${man(e)}</small></td></tr>`;}).join("");
+ const c=D["15-29"],de=c.emp[L]-c.emp[L-12],pe=(c.pop[L]-c.pop[L-12])*c.emp[L-12]/c.pop[L-12],re=de-pe,w=v=>`${man(v)} ${v<0?"감소":"증가"}`;
+ const same=Math.sign(pe)===Math.sign(re),big=Math.abs(re)>Math.abs(pe);
+ $("t2").textContent=`15~29세 취업자는 1년 전보다 ${w(de)}했습니다. `+(same?`이 가운데 인구가 ${pe<0?"줄어서":"늘어서"} 생긴 몫이 ${man(pe)}, 고용률이 ${re<0?"낮아져서":"높아져서"} 생긴 몫이 ${man(re)}입니다. ${pe<0?(big?"인구 감소만으로는 설명되지 않고, 고용률 하락의 몫이 더 큽니다.":"인구 감소의 몫이 더 큽니다."):""}`:`인구 변화만 보면 ${w(pe)}, 고용률 변화만 보면 ${w(re)}으로 방향이 서로 반대입니다.`);
+ wrap($("t2"));
+ const rows=[["전체 변화",de],["인구 효과",pe],["고용률 효과",re]],a=Math.min(0,...rows.map(r=>r[1])),b=Math.max(0,...rows.map(r=>r[1])),R=b-a||1;
+ $("dec").innerHTML=rows.map(([k,v],i)=>`<div><span>${k}</span><s style="--z:${-a/R*100}%;--l:${(Math.min(0,v)-a)/R*100}%;--w:${Math.abs(v)/R*100}%;--c:var(${i?(v<0?"--s2":"--s1"):"--ink2"})"><i></i></s><b>${v<0?"−":"+"}${man(v)}</b></div>`).join("");
+}
+const MET={er:"고용률",ur:"실업률",lfpr:"참가율"},LN=[["20-24","--s2"],["25-29","--s1"],["30-34","--s3"]];
+function line(){
+ const box=$("line"),W=Math.max(280,box.clientWidth),H=320,l=32,r=112,t=14,b=28;
+ const S=LN.map(([a,c])=>({a,c,v:D[a][met].map((_,k,A)=>k<11||A.slice(k-11,k+1).some(x=>x==null)?null:A.slice(k-11,k+1).reduce((p,x)=>p+x,0)/12).slice(11)})),X0=Mn.slice(11),N=X0.length-1;
+ const al=S.flatMap(s=>s.v).filter(v=>v!=null),st=met==="ur"?2:10,lo=met==="ur"?0:Math.floor(Math.min(...al)/st)*st,hi=Math.ceil(Math.max(...al)/st)*st;
+ const X=k=>l+(W-l-r)*k/N,Y=v=>t+(H-t-b)*(1-(v-lo)/(hi-lo));let g="";
+ for(let v=lo;v<=hi;v+=st)g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(${v===lo?"--axis":"--grid"})"/><text x="${l-7}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+ X0.forEach((m,k)=>{if(m.endsWith("01")&&(W>=640||(+m.slice(0,4))%2===0))g+=`<text x="${X(k)}" y="${H-6}" text-anchor="middle">${W<640?"’"+m.slice(2,4):m.slice(0,4)}</text>`;});
+ const ends=S.map(s=>({s,y:Y(s.v[N])})).sort((p,o)=>p.y-o.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<18)ends[i].y=ends[i-1].y+18;
+ S.forEach(s=>{const e=ends.find(z=>z.s===s);g+=`<path d="${s.v.map((v,k)=>v==null?"":(k&&s.v[k-1]!=null?"L":"M")+X(k).toFixed(1)+" "+Y(v).toFixed(1)).join("")}" fill="none" stroke="var(${s.c})" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${X(N)}" cy="${Y(s.v[N])}" r="5" fill="var(${s.c})" stroke="var(--page)" stroke-width="2"/><text class="val" x="${X(N)+11}" y="${e.y+5}">${AG[s.a]} ${f1(s.v[N])}</text>`;});
+ box.innerHTML=`<p class="sub" style="margin:0 0 8px">${met==="lfpr"?"경제활동참가율":MET[met]}, 12개월 평균, %${lo?`. 세로축은 ${lo}%에서 시작합니다`:""}</p><div class="plot"><svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${S.map(s=>`${AG[s.a]} ${f1(s.v.find(v=>v!=null))}에서 ${f1(s.v[N])}`).join(", ")}">${g}<line class="x" y1="${t}" y2="${H-b}" stroke="var(--axis)" visibility="hidden"/></svg><div class="tip" hidden></div></div>`;
+ const sv=box.querySelector("svg"),tp=box.querySelector(".tip"),xl=box.querySelector(".x"),mv=e=>{const k=Math.max(0,Math.min(N,Math.round((e.clientX-sv.getBoundingClientRect().left-l)/(W-l-r)*N)));tp.innerHTML=`<b>${ym(X0[k])}까지 1년</b><br>`+S.slice().reverse().map(s=>`${AG[s.a]} ${s.v[k]==null?"-":f1(s.v[k])+"%"}`).join("<br>");tp.hidden=false;tp.style.left=Math.max(0,Math.min(W-tp.offsetWidth,X(k)+(k<N/2?12:-tp.offsetWidth-12)))+"px";xl.setAttribute("x1",X(k));xl.setAttribute("x2",X(k));xl.setAttribute("visibility","visible");};
+ sv.addEventListener("pointermove",mv);sv.addEventListener("pointerdown",mv);sv.addEventListener("pointerleave",()=>{tp.hidden=true;xl.setAttribute("visibility","hidden");});
+ q("#mB button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.m===met));
+ $("tb").innerHTML=`<thead><tr><th scope="col">${met==="lfpr"?"경제활동참가율":MET[met]}, %</th>${Object.values(AG).map(a=>`<th scope="col">${a}</th>`).join("")}</tr></thead><tbody>`+Mn.slice(-13).reverse().map(m=>`<tr><th scope="row">${m.slice(0,4)}. ${+m.slice(4)}.</th>${Object.keys(AG).map(a=>`<td>${f1(D[a][met][Mn.indexOf(m)])}</td>`).join("")}</tr>`).join("")+"</tbody>";
+}
+let UPD="";
+function start(j){
+ D=j.data;Mn=j.months;UPD=j.updated;$("app").hidden=false;
+ $("aB").innerHTML=Object.entries(AG).map(([k,v])=>`<button type="button" data-a="${k}">${v}</button>`).join("");
+ $("mB").innerHTML=Object.entries(MET).map(([k,v])=>`<button type="button" data-m="${k}">${v}</button>`).join("");
+ q("#aB button").forEach(b=>b.onclick=()=>{age=b.dataset.a;cal();});
+ q("#mB button").forEach(b=>b.onclick=()=>{met=b.dataset.m;line();});
+ $("cal").onclick=e=>{const k=e.target.dataset.k;if(k)cal(+k);};
+ text();cal();line();let w=innerWidth;addEventListener("resize",()=>{if(innerWidth!==w){w=innerWidth;cal();line();}});
+}
+fetch("data.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(start).catch(()=>{if(!D)$("lead").textContent="자료를 불러오지 못했습니다. 잠시 후 새로고침하거나 아래 KOSIS 링크에서 확인하세요.";});
+</script>
+</body>
+</html>
