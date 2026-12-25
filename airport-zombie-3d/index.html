@@ -100,6 +100,14 @@ body.touch #ask{top:55%}
 </div>
 <div id="tc" hidden><div id="stick" hidden><i></i></div></div>
 <div id="ui" class="solid"><div class="pn"><h1>마지막 비행기</h1><p id="ld">공항을 불러오는 중</p><div id="bar"><i></i></div></div></div>
+<script>
+/* 3D를 못 쓰는 기기나 불러오기 실패를 화면에 알린다 */
+(function(){var f=0,m=function(t){if(f)return;f=1;var e=document.getElementById('ld'),b=document.getElementById('bar');if(e){e.innerHTML=t+' <a href="../airport-zombie/" style="color:#ffd21f">2D 버전 하기</a>';if(b)b.hidden=true;}};
+var g=null;try{g=document.createElement('canvas').getContext('webgl2');}catch(e){}
+if(!g)m('이 브라우저에서는 3D 화면(WebGL)을 쓸 수 없습니다. 최신 크롬이나 사파리에서 열거나, 브라우저 설정에서 하드웨어 가속을 켜 주세요.');
+else{var x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext();}
+addEventListener('error',function(){m('게임을 불러오지 못했습니다. 새로고침하거나 최신 크롬, 사파리에서 열어 주세요.');},true);})();
+</script>
 <script type="module" src="game.js"></script>
 </body>
 </html>
