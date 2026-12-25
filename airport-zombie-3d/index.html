@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d12">
+<title>마지막 비행기: 인천공항 3D</title>
+<meta name="description" content="폭설로 고립된 인천공항에서 마지막 비행기까지 살아서 가는 1인칭 3D 생존 게임">
+<meta property="og:title" content="마지막 비행기: 인천공항 3D">
+<meta property="og:description" content="폭설로 고립된 인천공항에서 마지막 비행기까지 살아서 가는 1인칭 3D 생존 게임">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+<style>
+:root{--ink:#e9edf1;--dim:#a9b3bd;--sign:#ffd21f;--bad:#ff6a55;--ok:#8fd6a0;--panel:rgba(9,12,17,.86)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#07090d}
+body{color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:16px;line-height:1.6;word-break:keep-all;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--sign);outline-offset:3px}
+.fx{position:fixed;inset:0;pointer-events:none}
+#vig{background:radial-gradient(ellipse at center,transparent 46%,rgba(0,0,0,.62) 100%)}
+#hurt{background:radial-gradient(ellipse at center,transparent 38%,rgba(120,8,4,.78) 100%);opacity:0}
+#hung{background:radial-gradient(ellipse at center,transparent 30%,rgba(10,10,14,.9) 100%);opacity:0}
+#hud{position:fixed;inset:0;pointer-events:none;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));text-shadow:0 1px 3px #000}
+#goal{max-width:min(420px,58vw);font-weight:600;font-size:16px;line-height:1.45;border-left:4px solid var(--sign);padding-left:12px}
+#goal small{display:block;color:var(--dim);font-weight:500;font-size:14px}
+#vit{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:236px}
+.m{display:grid;grid-template-columns:44px 1fr 34px;gap:10px;align-items:center;font-size:14px;font-weight:600;margin-top:6px}
+.m div{height:8px;background:rgba(255,255,255,.17);border-radius:2px;overflow:hidden}
+.m i{display:block;height:100%;background:var(--ink)}
+.m b{font-variant-numeric:tabular-nums;text-align:right}
+#mE i{background:var(--sign)}#mS{margin-top:5px}#mS div{height:4px}#mS i{background:#7fb4e0}
+.low b,.low span{color:var(--bad)}.low i{background:var(--bad)!important}
+#bag{font-size:14px;color:var(--dim);margin-top:8px}
+#bag b{color:var(--ink);font-weight:600}
+#gun{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));text-align:right;font-size:14px;color:var(--dim)}
+#gun b{display:block;font-size:38px;line-height:1.05;color:var(--ink);font-variant-numeric:tabular-nums;font-weight:700}
+#gun b small{font-size:19px;color:var(--dim);font-weight:600}
+#x{position:absolute;left:50%;top:50%;width:0;height:0}
+#x i{position:absolute;background:rgba(255,255,255,.88);box-shadow:0 0 2px #000}
+#x.hit i{background:var(--sign)}#x.kill i{background:var(--bad)}
+#mk{position:absolute;left:0;top:0;transform:translate(-50%,-100%);font-size:14px;font-weight:700;color:var(--sign);text-align:center;white-space:nowrap}
+#mk::after{content:"";display:block;margin:3px auto 0;width:12px;height:12px;border:3px solid var(--sign);border-top:0;border-left:0;transform:rotate(45deg)}
+#ask{position:absolute;left:50%;top:60%;transform:translateX(-50%);background:var(--panel);border-radius:6px;padding:8px 14px;font-weight:600;text-align:center;overflow:hidden}
+#ask kbd{font:inherit;background:var(--sign);color:#111;border-radius:4px;padding:1px 8px;margin-right:8px;text-shadow:none}
+#ask i{position:absolute;left:0;bottom:0;height:4px;background:var(--sign);width:0}
+#sub{position:absolute;left:50%;bottom:21%;transform:translateX(-50%);width:min(620px,88vw);text-align:center;font-size:18px;line-height:1.5;font-weight:500}
+#sub:not(:empty){background:linear-gradient(90deg,transparent,rgba(5,7,10,.62) 14%,rgba(5,7,10,.62) 86%,transparent);padding:6px 34px}#sub b{color:#9fd0ff;margin-right:8px;font-weight:700}
+#toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-weight:700;font-size:16px;text-align:center;width:88vw}
+#bossb{position:absolute;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);width:min(440px,46vw);text-align:center;font-weight:700;font-size:15px}
+#bossb div{height:8px;background:rgba(255,255,255,.18);border-radius:2px;margin-top:4px;overflow:hidden}#bossb i{display:block;height:100%;background:var(--bad)}
+#ui{position:fixed;inset:0;overflow:auto;touch-action:pan-y;display:flex;padding:max(24px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}
+#ui.solid{background:#07090d}#ui.shade{background:linear-gradient(90deg,rgba(5,7,10,.93),rgba(5,7,10,.66) 60%,rgba(5,7,10,.35))}
+.pn{margin:auto 0;width:100%;max-width:560px}
+@media(min-width:900px){.pn{margin-left:7vw}}
+.pn h1{font-size:clamp(44px,9vw,84px);line-height:1.05;letter-spacing:-.045em;margin:0 0 10px;font-weight:800}
+.pn h2{font-size:clamp(28px,5vw,42px);line-height:1.2;letter-spacing:-.03em;margin:0 0 14px}
+.pn p{margin:0 0 14px;font-size:17px;line-height:1.75}
+.pn p.q{color:var(--dim);font-size:15px}
+.pn pre{font:inherit;font-size:17px;line-height:1.8;white-space:pre-wrap;margin:0 0 16px;background:#ded9c9;color:#23211c;padding:20px 22px;border-radius:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:8px 26px;background:var(--sign);color:#111;font-weight:700;font-size:18px;border-radius:5px;margin:8px 10px 0 0}
+.btn.s{background:rgba(255,255,255,.14);color:var(--ink);font-weight:600;font-size:16px}
+.opt{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px;align-items:center;font-size:15px;color:var(--dim)}
+.opt span{width:52px}
+.opt button{min-height:44px;padding:4px 16px;border-radius:5px;background:rgba(255,255,255,.10);color:var(--ink);font-weight:600;border:2px solid transparent}
+.opt button[aria-pressed=true]{border-color:var(--sign);background:rgba(255,210,31,.14)}
+.opt input{flex:1;max-width:220px;height:44px;accent-color:var(--sign)}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 20px;font-size:15px;color:var(--dim);margin:14px 0 6px}
+.keys b{color:var(--ink);font-weight:600}
+#bar{height:4px;background:rgba(255,255,255,.15);margin:20px 0;max-width:360px}#bar i{display:block;height:100%;width:0;background:var(--sign)}
+#tc{position:fixed;inset:0;pointer-events:none}
+#tc button{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;background:rgba(12,16,22,.55);border:2px solid rgba(255,255,255,.42);font-weight:700;font-size:14px;line-height:1.15;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:0}
+#tc button.on{background:rgba(255,210,31,.35);border-color:var(--sign)}
+#stick{position:absolute;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.07)}
+#stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(255,255,255,.62)}
+body.touch #vit{bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 62px);width:172px}
+body.touch .m{grid-template-columns:38px 1fr 28px;gap:7px;font-size:13px;margin-top:3px}
+body.touch #bag{font-size:13px;margin-top:4px}
+body.touch #gun{bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 52px)}
+body.touch #gun b{font-size:28px}
+body.touch #goal{font-size:15px;max-width:60vw}
+body.touch #sub{bottom:auto;top:64%;font-size:16px}
+body.touch #ask{top:55%}
+@media(min-width:900px) and (max-height:820px){.pn h1{font-size:60px}.keys{font-size:14px}.pn p{margin-bottom:8px}}
+@media(max-height:480px){body.touch #sub{top:70%;width:46vw;font-size:15px}.pn h1{font-size:40px}.pn p{font-size:15px;margin-bottom:8px}}
+@media(max-width:560px){#bossb{top:auto;bottom:auto;top:176px;width:80vw}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="게임 화면"></canvas>
+<div class="fx" id="vig"></div><div class="fx" id="hung"></div><div class="fx" id="hurt"></div>
+<div id="hud" hidden>
+<div id="goal"></div>
+<div id="bossb" hidden>반장<div><i></i></div></div>
+<div id="x"><i></i><i></i><i></i><i></i></div>
+<div id="mk" hidden></div><div id="toast" role="status"></div><div id="ask" hidden></div><div id="sub" role="status"></div>
+<div id="vit"><div class="m" id="mH"><span>체력</span><div><i></i></div><b></b></div><div class="m" id="mE"><span>배고픔</span><div><i></i></div><b></b></div><div class="m" id="mS"><span></span><div><i></i></div><b></b></div><div id="bag"></div></div>
+<div id="gun"></div>
+</div>
+<div id="tc" hidden><div id="stick" hidden><i></i></div></div>
+<div id="ui" class="solid"><div class="pn"><h1>마지막 비행기</h1><p id="ld">공항을 불러오는 중</p><div id="bar"><i></i></div></div></div>
+<script type="module" src="game.js"></script>
+</body>
+</html>
